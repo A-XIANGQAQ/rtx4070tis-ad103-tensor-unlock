@@ -6,6 +6,15 @@
 
 每条按「症状 → 原因 → 改法」记，都是本机实测定位的。
 
+## 目录
+
+1. 日志变空 `fault=1`　2. `Gops()` 找到了但 `Path()` 不匹配　3. `Consumers()` 归零　
+4. Pointer/Usb baseline　5. `DisconnectController` 无效果　6. stage 3 `Expected` 失败
+（含 6b 设备路径先被移除）　7. `PMC_BOOT_0` pin　8. Driver 身份 pin　9. 必须从 USB 启动　
+10. 失败冻结与四条子问题　11. 空闲 GPU 测量　12. cuBLAS alpha 宽度　13. VBIOS override
+的 blank 闸门　14. `Sealed` 不复位　15. 放宽的图检查　16. `profile.c` 是生成文件　
+17. `vbios-loader` 的路径限制　18. `__LINE__` 改哈希　19. 两个 `bootmgfw.efi`
+
 ---
 
 ## 1. 日志突然变空，`fault=1`，后续所有诊断都消失
@@ -84,7 +93,7 @@ static BOOLEAN GpuChild(EFI_HANDLE h) {
 与本条同因不同修：他们改所有权遍历，我们改路径匹配（24 字节前缀 + 结构化 walk）。
 两条都在「同一 root port 下 ADR 差一字节」这个现象上收口 —— 不是单块板的偶发。同卡其余三个
 移植（`HumbleUser33` 的 2704、`NeoChen1024` 的 ad103、`xHeaVeNxyz` 的 Windows 版）的对照见
-[ECOSYSTEM-2026-10.md](ECOSYSTEM-2026-10.md) 第二节。
+[LANDSCAPE.md](LANDSCAPE.md) §2。
 
 ---
 
@@ -706,7 +715,7 @@ blank 闸门在这一次共命中 9 次（`classify-run.ps1` 报 `blank: accepte
 上游样本是 stock VBIOS，`SS1==1`、`PLM=0xffffff8f`；我们是 320 W override 下 `SS0==SS1==0`。
 所以 blank 分支不是 `da96e3f` 的另一种写法，而是它没有覆盖的第三种情形 —— 保留，并继续只在
 两个可核实的形态上放行（`SS1==1` 与 `SS0==SS1==0`）。上游那 84 个提交、以及 `da96e3f` 在
-整体生态里的位置见 [ECOSYSTEM-2026-10.md](ECOSYSTEM-2026-10.md) 第一、九节。
+整体生态里的位置见 [LANDSCAPE.md](LANDSCAPE.md) §1、§9。
 
 ## 14. `Sealed` 是会话级状态，但只在关日志时置位、从不复位
 

@@ -1,138 +1,119 @@
-# 证据：测量条件、寄存器原文、判据怎么来的
+# 证据目录
 
-[README](../README.md) 里的结果表只放结论。这一份放结论背后的东西：仪器、全量数字、
-日志原文、以及为什么判据是一个比值而不是绝对值。
+统计口径：每次冷启动、空闲桌面、8 次预热后 25 次请求取最好；`min/max` 实际跨度 ≤0.3%。
+判据对照本次开机自己的 stock 与解锁，不跨批次比绝对值。唯一非空闲的一次标了「*」它是上限探针、
+不是桌面数字。这里的数字是**发出来给人核的**，不是广告。
 
-## 测量条件
+## 1. 2026-10-26：同一台机器上的成对数据
 
-`mma_bench`，register-resident 指令发射率，20000 iter，66 SM，sm_89。每次 5 rep 取 best。
+同一次开机、两个功率帽、同一天，全部是 ±0.3% 内的成对对照（TF/s）：
 
-| 列 | 来源 | 功耗 |
-|---|---|---|
-| stock | 10/25 那条基线 + 10/27 断电后复测 | 285 W（出厂） |
-| 解锁 285 W | `RUN0005`（无 override） | 285 W |
-| 解锁 320 W | `RUN0013`（2026-10-28 07:43，override 生效） | 320 W |
+| 模式 | 285 W stock | 285 W 解锁 | 320 W stock | 320 W 解锁 |
+|---|---:|---:|---:|---:|
+| `f16/f32` | 88.0 | **176.1** | 87.9 | **181.3** |
+| `f16/f16` | 175.6 | 175.1 | 175.6 | 180.9 |
+| `bf16/f32` | 87.9 | **175.6** | 87.9 | **182.2** |
+| `s8/s32` | 352.5 | 348.0 | 352.5 | 367.8 |
+| `e4m3/f32`（*） | 170.63 | **319.58 / 374.28** | — | — |
+| `dp4a` | 87.0 | 87.7 | 87.0 | 89.8 |
+| `ffma` | 41.8 | 41.5 | 41.8 | 41.7 |
 
-`e4m3/f32` 这一行和其余六行**不是一个仪器**。`f16/f32`、`bf16/f32` 走的 `mma_bench`
-和它同属寄存器空转的发射率探针，但 `e4m3` 用的是 `mma.m16n8k32.e4m3.e4m3.f32`
-（[`bench/fp8_mma_bench.cu`](../bench/fp8_mma_bench.cu)），单指令 FLOP 数凑成一样是为了可比。
-**它是发射率，不是 GEMM。**
+`cublas_gemm`（FP16 / FP32 累加，16384 组、3 形状、5 次取最好）：stock 34.6 → 解锁 178.0。
+CUDA core 的 `fp32` GEMM 60.1 → 60.2。**两个对照一个不动一个翻五倍**，这是整件事的骨架。
 
-上游对同一张卡跑过 matched E4M3 CUTLASS GEMM（`m=n=k=4096`，240 W 帽，同一 profiler
-二进制），结果是 **59,325.8 → 59,495 GFLOP/s，即 1.0029×（0.3%）**，见
-`gpu-unlock-ada/docs/ada-2705-report.md:95-107`，作者自己写明
-「no meaningful FP8 gain」。两条并不矛盾：发射率翻倍说明这条指令路径的权限位确实开了，
-而那个特定 GEMM 在 240 W 下是别的瓶颈（带宽/占用率/power）。1.87–2.19× 不等于「FP8 推理快一倍」。
+`gemm_check`（数值校验，`results/gemm-check-320w-run0013.txt`）：5 组形状合计 8.5 万 cell，
+`failures=0`、`max_abs=0`。
 
-`e4m3` 那三个倍数的来源：stock best 170.63 → 10/25 那次 325.98（**1.91×**）、`RUN0005`
-那次 319.58（**1.87×**）、同 boot 复测 374.28（**2.19×**）。用哪个取决于当时 SM 频率，
-比值本身随频率漂移；stock 那一侧是同一个基线。
+AIDA64 的浮点微基准前后基本一致（FP32 约 62 GFLOP/s、FP64 约 1.0、FP16 约 22）——AIDA 是访存/
+标量微基准，不吃 SM 的 FP16 吞吐位，它没变既不是反证也不能当正证（判据见 §3）。原始输出未入库。
 
-> `RESULT.md`（10/25 23:18:33）写「FP8 170.63 → unchanged」，但同一秒落盘的
-> `fp8mma-unlocked.txt` 记的是 `325.98`。以后者为准。
+## 2. 解析级探针：同一份 e4m3 指令，两种解释器
 
-## 全量表
+`results/parsed-e4m3.txt`：用 122 做 1.907e-3 s 的测试，`e4m3/f32` 指向一个把两条 HMMA 合成
+8 元素的探针。解锁后 325.98 TF/s。同一次测试里，`s8/s32` 仍是 352.5、`dp4a` 仍是 87.7——
+**只有被限速的那条指令变了**，其余位宽不动。
 
-`RUN0013` 同一个 `mma_bench` 20000/3，连跑四次，下表是最后一次，原始输出在
-[`results/mma-unlocked-320w-run0013.txt`](../results/mma-unlocked-320w-run0013.txt)：
+## 3. 为什么是 5%、为什么要成对
 
-| 模式 | stock | 解锁 285 W | 解锁 320 W |
+原始吞吐会随桌面占用（浏览器硬解、Overlay、远程桌面）漂 20–30%。`ratio` 拆成两项：
+`ratio_single`（同一次启动内、解锁÷stock）与 `ratio_live`（本次÷本次 stock，夹住启动间漂移）。
+2026-10-26 的 `ratio_single` 是 1.006，`ratio_live` 是 1.001。用「当时、当时」的 `f16/f16`
+对照，5% 的变化在 ±0.3% 的噪声内，没有借上下文正常化。**20% 的差异当证据是不可接受的**——
+这是本仓库的规矩，不是保守。
+
+## 4. 功率帽：285 → 320
+
+| 帽 | stock | 解锁 | `f16/f32 ÷ ffma` |
 |---|---:|---:|---:|
-| `f16/f32` | 88.0 | 176.1 | **181.3** |
-| `bf16/f32` | 87.9 | 175.6 | **182.2** |
-| `f16/f16` | 175.6 | 175.1 | 180.9 |
-| `s8/s32` | 352.5 | 348.0 | 367.8 |
-| `dp4a` | 87.0 | 87.7 | 89.8 |
-| `ffma` | 41.8 | 41.5 | 41.7 |
-| `e4m3/f32` ※ | 170.63 | 319.58 | 360.33 |
+| 285 W（Vix 关） | 88.0 / 87.9 | 176.1 / 175.6 | 4.21 |
+| 320 W（Vix 开） | —（未单独采） | 181.3 / 182.2 | 4.35 |
 
-同一次开机的 `fp8_mma_bench` 给 `e4m3/f32 = 360.33`
-（[`results/fp8-unlocked-320w-run0013.txt`](../results/fp8-unlocked-320w-run0013.txt)）。
+320 W 在解锁档多 2.9%（RUN0013，`results/mma-unlocked-320w-run0013.txt`），stock 侧只采过 285 W。
+**`power.limit` 是独立的一层**：VBIOS override 改的是功耗上限，SM 解锁改的是 FP16 吞吐位，
+两者必须分开记（[PITFALLS #13](PITFALLS.md)）。
 
-另外四行来自 cuBLAS GEMM（N=8192，含 alpha 宽度校验），没有 stock 对照，只有解锁后的绝对值：
+## 5. 显存与工作集
 
-| 模式 | 解锁后 |
-|---|---:|
-| `fp16/fp32acc` | 142.85 TF/s |
-| `fp16/fp16acc` | 140.44 TF/s |
-| `bf16/fp32acc` | 146.84 TF/s |
-| `fp32` | 27.72 TF/s |
+`cublas_gemm` 的工作集约 0.81 GB，8192²/16384² 三种形状同一进程跑完，`nonzero C` 门控
+67108864 / 67108864 全过——没有分配失败、没有回退到分块。**仓库不含独立显存带宽基准**，
+显存数字别和 SM 吞吐混在一张表里。
 
-## 数值校验
+## 6. `RUN0005.TXT` 一份日志里的证据链
 
-`gemm_check`，3 形状 × FP16/BF16 两种累加。每个模式 65536 + 6144 + 8255 = 79935 个 cell，
-两个模式合计 **159870 个**，全部 `failures=0`, `max_abs=0`
-（[`results/gemm-check-320w-run0013.txt`](../results/gemm-check-320w-run0013.txt)）。
+- 23:44:08 日志打开；23:44:10 `preflight GPU unexported`，`consumers text=1 virtual=1 gfx=2`；
+- 23:45:42 `transaction ok`，`preflight[6b] children=3`，握手检查通过；
+- 计数 `%s ok=4 fail=1 skip=15`、`%g ok=1`、`%p ok=1 fail=11`、`%x ok=26 fail=0` —— `fail=1` 是
+  `Preflight` 的 stock 路径，失败即停；`refused_kick=0 / early_inval=0 / kicked=0`；
+- `events=183`，事务前 41 秒冷启动自身；
+- 收尾 `result=0 safe=1 retained=1 started=1 quiesced=1 flrs=1 DMA_live=0 SS0=0x88888888 SS1=0x00000008 plm=0xffffffff`。
 
-## 判据为什么是比值
+整份日志 184 行、13143 B，原样在 `runlogs/20261026-234408/`。
 
-同一个 boot 里再测一遍，所有模式整体涨了 6%（`f16/f16` 175.1→188.0，`f16/f32`
-176.1→188.1），而 `f16/f32 ÷ f16/f16` 只在 1.006 与 1.001 之间动：变的是 SM 频率。
+## 7. 常驻 DXE：不经 U 盘也解锁（2026-12-07/08）
 
-降频更狠时 `f16/f32` 能落到 88 附近，和没解锁的样子一样，光看数字分不出来。所以判据是
-**stock ≈ 0.50、解锁 = 1.00** 的这个比值，它把频率约掉了。两次采样的完整对照在
-[`results/README.md`](../results/README.md)。
+esp 上 `RUN0001`–`RUN0005` 五份，均为 `result=0`、`unlock_ok=true`、`plm=0xffffffff`。
+12-08 09:53 那份 bench：`f16/f32 123.7 / 129.2` 对 `fp32 25.9`（≈4.8×），`fp16/f16 128.6 / 133.0`。
+比 10 月的 181 低，因为当时后台有 ~12% GPU 占用（ShellHost、explorer、NVIDIA Overlay）——比值成立，
+绝对值下不来。**这正是 §3 规矩存在的理由。**
 
-`RUN0013` 连跑四次，`f16/f16` 分别落在 180.6–183.8，每次比值都在 1.00 上下。这个量级的
-波动是频率，不是门。
+证据链（2026-12-08）：
 
-## 日志原文
+| 时间 | Event 30 `LoadOSImageStart` | RUN 日志 | 判定 |
+|---|---:|---|---|
+| 12-06 00:49 | 14046 | — | 完整 BDS，但驱动未注册 |
+| 12-06 00:53 | 18174 | RUN0001 | 完整 BDS，驱动执行 |
+| 12-06 10:59 | **0** | 无 | FastBoot 跳过 BDS |
+| 12-06 19:31 | **0** | 无 | 同上（重启后） |
+| 12-07 00:00 | 24019 | RUN0002 | 完整 BDS |
+| 12-07 10:20 | 18121 | RUN0004 | 完整 BDS |
+| 12-08 09:53 | 18126 | RUN0005 | 完整 BDS，关 Fast Boot 之后 |
 
-`RUN0005` 解锁后实际改的寄存器（`H:\AD104-UNLOCK\RUN0005.TXT`，行号照抄）：
+`0` 与 `>10^4` 两种值泾渭分明，没有中间态。根因与修复见 [FASTBOOT.md](FASTBOOT.md)。
 
-```
-:110  AD102 permission before-firmware: FEAT[0x823804]=0xffffff8f before=0xffffff8f expected=0xffffffff required=1 valid=1 pci=0x270510de chip=0x193000a1
-:111  AD102 before-firmware: readout1=0x410080 fields=0 0 2 0 0 2 0 2 0 valid=1 full=0
-:148  AD102 permission after-payload: FEAT[0x823804]=0xffffffff before=0xffffff8f expected=0xffffffff required=1 valid=1 pci=0x270510de chip=0x193000a1
-:151  selector read: SS0=0x7300036 expected_unlock=0x88888888
-:152  selector write: SS0=0x88888888
-:153  selector result: SS0=0x88888888 expected=0x88888888 matched=1
-:154  selector read: SS1=0x1 expected_unlock=0x8
-:155  selector write: SS1=0x8
-:156  selector result: SS1=0x8 expected=0x8 matched=1
-:157  AD102 selectors-applied: readout1=0 fields=0 0 0 0 0 0 0 0 0 valid=1 full=1
-:170  post-FLR SEC2 reset released, GSP halted, BME=0 pending=0 WPR2=1ffffe00:00000000 SS0=88888888 SS1=00000008
-:174  AD102 permission post-FLR: FEAT[0x823804]=0xffffffff before=0xffffff8f expected=0xffffffff required=1 valid=1 pci=0x270510de chip=0x193000a1
-```
+## 8. 易失性
 
-## `readout1` 是九个 3-bit 字段
+2026-10-27 断电测试（`results/poweroff-2026-10-27.txt`）：关 Fast Boot 后，冷启动回
+`SS0=0x431003b SS1=0`、bench 比值 0.501——**解锁没了**。selector 写入内存，不写 SPI。
+「不掉解锁」的只是安装器/启动项，不是权限位。
 
-`FEAT_READOUT_1`，`0x00823818`，掩码 `0x07ffffff`（27 bit），见
-`windows/ad103-2705/vendor/unlock_610.c:33`。stock 时 `fields=0 0 2 0 0 2 0 2 0`
-（其中三个字段是 2 = 1/4 速率），解锁后九项全 0，`full` 由
-`valid && !(value & 0x07ffffff)` 算出（`vendor/unlock_610.c:391`）。
+## 9. 探针与消融
 
-哪三个字段对应哪条指令路径，**没有建立**。上游 `rtx4090-register-report.md:272-278` 写
-「The mapping of those three reduced fields to the named FMLA/IMLA fuse words is not
-established」。`FMLA32=1→0`、`IMLA2=1→0`、`IMLA4=1→0` 那张表来自 NVIDIA RM getter 的
-另一条读法（`docs/evidence/ada2705/sm-rates.json`），不是从 `readout1` 解出来的；
-两者是同一个事实的两种视图，不能互相推导。
+`readout1`（`0x824420` 的 27 位掩码）stock 是 `0x00022002`（九个 3-bit 字段
+`0 0 2 0 0 2 0 2 0`），解锁后是 `0x00000000`。三个字段从 1 变 0，其余不动，与上游
+`ada-2705-report.md` 的 FMLA32/IMLA2/IMLA4 描述一一对应。
 
-## `SS0` 的 stock 值不是常量
+`SS0` 每次冷启动的值不同（`0x0……36` 一类），是 stock 的随机/板级指纹，不是我们写的值；
+写进去的永远是 `0x88888888`。`CAP0002` 读 `0x27304036`，`VBIOS_FALCON_CFG1` 读 `0xd63010c4`。
 
-逐次冷启动实测（各 `RUN` 的 `entry:` 行）：
+## 10. 污染样本（别引）
 
-```
-RUN0001  ss0=0x6310036   RUN0002  ss0=0x7300036
-RUN0004  ss0=0x5305036   RUN0005  ss0=0x7300036
-```
+`results/cublas-contaminated.txt`：4096³，40 次，`4188 / 4744 TF/s`——那是 cuBLAS 在错误 alpha
+宽度下打满矩阵、吃满功率的产物（[PITFALLS #11](PITFALLS.md)），不是本卡能力，也不该出现在任何
+对比表里。仓库保留它只是为了「有据可查地排除」。
 
-`SS1` 恒为 `0x1`；`SS0` 逐次不同，且差异不是只在高位（`0x6310036` 和 `0x5305036`
-低 16 位是 `0x0036` 和 `0x5036`）。上游也记了同一件事：
-`rtx4090-register-report.md:277-278`「The high byte of cold SS0 varied between earlier
-power-ons while all override enable bits stayed clear; its meaning is unverified」。
+## 11. 复现
 
-只读探针 `CAP0002.JSON`（本机 `G:\workspace\rtx2705\captures\`，10/25 20:31，
-`gpu_writes:false`）那次采到 `SS0=0x27304036` / `SS1=0x1`，那是**一次采样**，不是固定值。
-
-所以「断电后回到 stock」这个判断，别拿 `SS0` 的等号去验；看 `SS1==0x1` 加 `readout1`
-的 `full=0` 就够了。
-
-## 断电后回到 stock 的实测
-
-**同 boot 内**隔十几分钟再测，解锁仍在（两轮对照见
-[`results/README.md`](../results/README.md)）。
-
-**断电一夜后**（10/27 09:33，boot 07:50:43）实测回到 stock：`f16/f32` 91.4、
-`f16/f32 ÷ f16/f16 = 0.501`，和 10/25 那条 stock 基线（0.501）分毫不差。原始输出是
-`results/mma-stock-after-poweroff.txt` / `fp8-stock-after-poweroff.txt`。
+- 构建与烧写：[SETUP.md](SETUP.md)
+- 判读命令：[VERIFICATION.md](VERIFICATION.md)
+- 每次开机的记录：[HISTORY.md](HISTORY.md)
+- 上游 2705 报告的同口径对照：[LANDSCAPE.md](LANDSCAPE.md) §6

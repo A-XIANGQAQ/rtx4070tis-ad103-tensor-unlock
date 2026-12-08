@@ -111,7 +111,7 @@ Get-Content SHA256SUMS | ForEach-Object {
 > 4080S 是 199.4 → 310.4 / 298.7（1.50–1.56×），上游的 matched E4M3 CUTLASS 在
 > 4070 Ti SUPER `m=n=k=4096`、240 W 帽下是 59,325.8 → 59,495（1.003×）。
 > 三个仪器差出一倍以上，原因在访存与功率墙，不是谁测错。详见
-> [../docs/PRIOR-ART.md](../docs/PRIOR-ART.md) 末节。
+> [../docs/LANDSCAPE.md](../docs/LANDSCAPE.md) §6.4。
 
 ## 两条必须记住的口径
 

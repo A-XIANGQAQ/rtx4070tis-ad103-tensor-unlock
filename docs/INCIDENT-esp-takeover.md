@@ -119,7 +119,7 @@ copy /y W:\EFI\Microsoft\Boot\bootmgfw.orig.efi W:\EFI\Microsoft\Boot\bootmgfw.e
 
 - **保留易失（U 盘手动）方案。** 这条路有 Windows 内实测数据的是 `RUN0005`（EFI
   `76FEE036`）和 10/25 那次（EFI `5d5277c2`，该产物已不在盘上），判据见
-  [WHERE-IT-STOPPED.md](WHERE-IT-STOPPED.md)。
+  [HISTORY.md](HISTORY.md)。
 - ESP 接管的代价是把实验代码放进启动关键路径，每次开机还多约 40 秒；gate 一拒绝执行，
   机器就停在 boot 阶段。这台机器上它没跑通，原因还没查清。
 - 要非易失，别在 ESP 接管上加补丁，换形状：独立 FAT32 分区 + 固件启动项，不劫持
@@ -132,4 +132,4 @@ copy /y W:\EFI\Microsoft\Boot\bootmgfw.orig.efi W:\EFI\Microsoft\Boot\bootmgfw.e
   UEFI 程序放进去，再加一个固件启动项 `GPU Unlock (auto)` 排在 Windows 之前。边界没变：
   解锁本身仍然易失，断电仍清 `SS0`/`SS1`，它省掉的是「插 U 盘 + F8 + 按 U」。这条不改变上面
   的取舍，只是把「建议」变成「已验证可落地」。出处与这一节的完整对照见
-  [ECOSYSTEM-2026-10.md](ECOSYSTEM-2026-10.md) 第五节。
+  [LANDSCAPE.md](LANDSCAPE.md) §2、§7。
