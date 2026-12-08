@@ -1,0 +1,282 @@
+=== Universal Multi-Gen GPU Unlock v2.2.1 (AdaUnlockDxe.efi) ===
+Safeguard: Staged ATTEMPT.FLG before hardware mutation
+Discovery: scan evaluated 42 PCI handles, 1 NVIDIA candidate(s)
+Discovery candidate [1]: DevID=0x2705 (0x270510de) loc=0:8:0:0
+DXE-DRIVER: PCI Multi-GPU Inventory: 1 supported NVIDIA GPU(s)
+DXE-DRIVER:   GPU [1/1]: DevID 0x2705 (Ada Lovelace)
+GuPrepare: start
+Config: OK
+Selectors: SS0=0x5100036 [def def* def* def def def def* def*], SS1=0x1 [fuse:def*] (fault=0)
+Registers: cold state verified (PMC=0x193000a1, SS0=0x5100036, SS1=1)
+PROM actual SHA256: 89097b6342061cc98277542476869eea222e20a62dce386d1fdb0f587f208f36
+gpu_unlock: ROM chain: pos=0 data=0x52494350 bytes=64512 type=0 last=0
+gpu_unlock: ROM chain: pos=0xfc00 data=0x52494350 bytes=86016 type=0x3 last=0
+gpu_unlock: ROM chain: pos=0x24c00 data=0x5344504e bytes=24576 type=0xe0 last=0
+gpu_unlock: ROM chain: pos=0x2ac00 data=0x5344504e bytes=456192 type=0xe0 last=128
+gpu_unlock: ROM expansion: base=0xfc00 ext=0x24c00 adjust=0x15000
+gpu_unlock: ROM BIT: offset=0x1b0 size=12 stride=6 tokens=19 adjust=0x15000
+gpu_unlock: ROM ucode table: offset=0x99fb6 version=1 header=6 stride=6 entries=16
+gpu_unlock: ROM ucode entry [0/16]: app_id=0x01 offset=0x2ac54
+gpu_unlock: ROM ucode entry [1/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [2/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [3/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [4/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [5/16]: app_id=0x07 offset=0x55fc8
+gpu_unlock: ROM ucode entry [6/16]: app_id=0x08 offset=0x72d0c
+gpu_unlock: ROM ucode entry [7/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [8/16]: app_id=0x45 offset=0x35070
+gpu_unlock: ROM ucode entry [9/16]: app_id=0x85 offset=0x4581c
+gpu_unlock: ROM ucode entry [10/16]: app_id=0x49 offset=0x65c64
+gpu_unlock: ROM ucode entry [11/16]: app_id=0x89 offset=0x6c4b8
+gpu_unlock: ROM ucode entry [12/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [13/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [14/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [15/16]: app_id=0x00 offset=0x15000
+gpu_unlock: FWSEC descriptor: offset=0x4581c ROM_bytes=1048576 header=0x32c0301 (version=3 size=812)
+gpu_unlock: FWSEC descriptor raw [812 bytes]: 01 03 2c 03 80 04 01 00 24 0b 00 00 1c 00 00 00 00 00 00 00 00 f7 00 00 00 00 00 00 00 00 00 00 80 0d 00 00 00 04 09 02 03 00 49 92 8e 01 0f 25 95 90 9f 41 bd 92 63 f1 e2 c6 75 9a 6b db ee 98 f0 4d 5b 5e de 03 e1 a5 74 ef fc fd 88 bd 5d b5 80 9d f0 a1 eb 
+gpu_unlock: FWSEC geometry: image_off=0x45b48 size=0x10500 imem=0xf700 va=0 pa=0 dmem=0xd80 pa=0 pkc=0xb24 interface=0x1c engine=0x400 ucode=9 signatures=2 versions=0x3 bytes=768
+Config: OK
+Selectors: SS0=0x5100036 [def def* def* def def def def* def*], SS1=0x1 [fuse:def*] (fault=0)
+Registers: cold state verified (PMC=0x193000a1, SS0=0x5100036, SS1=1)
+GuPrepare: prom_ok=1 fwsec_res=0 fwsec_match=1 cfg2=1 reg2=1 ss0_stable=1
+VBIOS EFI GOP staged: pos=0xfc00 rom_bytes=86016 payload=85936 machine=0x8664 compressed=1
+GuPrepare: SUCCESS
+DXE-DRIVER: --- Processing GPU [1/1]: DevID 0x2705 (Ada Lovelace) ---
+Config: OK
+Selectors: SS0=0x5100036 [def def* def* def def def def* def*], SS1=0x1 [fuse:def*] (fault=0)
+Registers: cold state verified (PMC=0x193000a1, SS0=0x5100036, SS1=1)
+Gops: selected primary console GOP with active TextOut: 0xc0404198
+Driver(0) verified OK: ver=0x10 size=30912
+Driver(1) verified OK: ver=0x10 size=22080
+Driver(2) verified OK: ver=0x70011 size=162496
+USB baseline: host=0xc1e96998 bus_agent=0xc2597e98 dynamic_edges=28; host ownership pinned
+Preflight: status=0 graph=165 code_profiles=3
+Endpoints: pci=0xc0796118 gop=0xc0404198 console=0xc1f5b318 pointer_agent=0xc1f5bf98
+Driver detach intent: stage=1
+Config: OK
+Selectors: SS0=0x5100036 [def def* def* def def def def* def*], SS1=0x1 [fuse:def*] (fault=0)
+Registers: cold state verified (PMC=0x193000a1, SS0=0x5100036, SS1=1)
+Driver(0) verified OK: ver=0x10 size=30912
+Driver detach return: stage=1 status=0
+Driver detach intent: stage=2
+Config: OK
+Selectors: SS0=0x5100036 [def def* def* def def def def* def*], SS1=0x1 [fuse:def*] (fault=0)
+Registers: cold state verified (PMC=0x193000a1, SS0=0x5100036, SS1=1)
+Driver(1) verified OK: ver=0x10 size=22080
+Driver detach return: stage=2 status=0
+Driver detach intent: stage=3
+Config: OK
+Selectors: SS0=0x5100036 [def def* def* def def def def* def*], SS1=0x1 [fuse:def*] (fault=0)
+Registers: cold state verified (PMC=0x193000a1, SS0=0x5100036, SS1=1)
+Driver(2) verified OK: ver=0x70011 size=162496
+Driver detach return: stage=3 status=0
+Decode restore intent: status=0 IO_MEM_mask=0x300
+ClaimRestore: pre-enable attrs=0 (plan=0x300 mask=0x300 exp=0)
+ClaimRestore: post-enable attrs=0x300 (mem=1 bm=0)
+Config: OK
+Selectors: SS0=0x5100036 [def def* def* def def def def* def*], SS1=0x1 [fuse:def*] (fault=0)
+Registers: cold state verified (PMC=0x193000a1, SS0=0x5100036, SS1=1)
+Exclusive claim/decode result: status=0
+Config: OK
+Selectors: SS0=0x5100036 [def def* def* def def def def* def*], SS1=0x1 [fuse:def*] (fault=0)
+Registers: cold state verified (PMC=0x193000a1, SS0=0x5100036, SS1=1)
+asset request: gpu-unlock/610.43.03/gsp_ga10x.bin
+asset result: gpu-unlock/610.43.03/gsp_ga10x.bin error=0 bytes=84277400
+asset cache cleanup: gpu-unlock/610.43.03/gsp_ga10x.bin devres_released=0
+Config: OK
+Selectors: SS0=0x5100036 [def def* def* def def def def* def*], SS1=0x1 [fuse:def*] (fault=0)
+Registers: cold state verified (PMC=0x193000a1, SS0=0x5100036, SS1=1)
+driver probe resources: phase=entry empty=1
+asset request: gpu-unlock/610.43.03/v67-ad102-610.43.03-four-plm.bin
+asset result: gpu-unlock/610.43.03/v67-ad102-610.43.03-four-plm.bin error=0 bytes=64000
+asset cache cleanup: gpu-unlock/610.43.03/v67-ad102-610.43.03-four-plm.bin devres_released=0
+asset request: gpu-unlock/610.43.03/gsp_boot_ad102.bin
+asset result: gpu-unlock/610.43.03/gsp_boot_ad102.bin error=0 bytes=36864
+asset cache cleanup: gpu-unlock/610.43.03/gsp_boot_ad102.bin devres_released=0
+asset request: gpu-unlock/610.43.03/gsp_boot_desc_ad102.bin
+asset result: gpu-unlock/610.43.03/gsp_boot_desc_ad102.bin error=0 bytes=84
+asset cache cleanup: gpu-unlock/610.43.03/gsp_boot_desc_ad102.bin devres_released=0
+asset geometry: image=84226048 signature=4096 boot=36864 code=0x4800 data=0x800 manifest=0 parse=0
+asset request: gpu-unlock/610.43.03/booter_load_ad102.bin
+asset result: gpu-unlock/610.43.03/booter_load_ad102.bin error=0 bytes=57672
+asset cache cleanup: gpu-unlock/610.43.03/booter_load_ad102.bin devres_released=0
+claim: power=0 pm_cap=0x60 flags=0
+claim: command=0x3 capability=0x112c8de1 BAR_mask=0x1
+layout inputs: fb_mb=0x3ff8 vga=0x1 mmu_plm=0x45cb8f mmu_lo=0x100000 mmu_hi=0x3cf7ff0 image=84226048 boot=36864
+layout mmu: lo=0x10000000 hi=0x3cf7ff000 hi_exclusive=0x3cf800000 delta_mb=768 constrain=0
+mmu lock ignored: high address is not the FB top (delta 768 MiB > 32 MiB)
+layout decoded: fb=0x3ff800000 vga=0x3ff700000 mmu_valid=0 mmu_low=0x10000000 frts=0x100000 heap=0x5800000 result=0
+layout ranges: nonwpr=0x3f4b00000 wpr=0x3f4c00000 heap=0x3f4d00000 gsp=0x3fa5a0000 boot=0x3ff5f7000 frts=0x3ff600000 end=0x3ff700000 scrub_floor=0x3ef800000
+DMA masks: streaming=0xffffffffffff coherent=0xfffffffff requested=0xffffffff
+S3 Persistent Memory Arena allocated: 21000 pages (82 MB) at 0xc4df8000 in EfiReservedMemoryType (single descriptor)
+S3 Arena Allocations: booter=0xc4df8000 (56832) v67=0xc4e06000 boot=0xc4e17000 (36864) meta=0xc4e16000
+Booter signature: fuse_raw=0x1 version=1 signatures=2 size=768
+DMA buffers mapped: 2048 (type=Arena/EfiReservedMemoryType [single descriptor])
+DMA buffers mapped: 4096 (type=Arena/EfiReservedMemoryType [single descriptor])
+DMA buffers mapped: 6144 (type=Arena/EfiReservedMemoryType [single descriptor])
+DMA buffers mapped: 8192 (type=Arena/EfiReservedMemoryType [single descriptor])
+DMA buffers mapped: 10240 (type=Arena/EfiReservedMemoryType [single descriptor])
+DMA buffers mapped: 12288 (type=Arena/EfiReservedMemoryType [single descriptor])
+DMA buffers mapped: 14336 (type=Arena/EfiReservedMemoryType [single descriptor])
+DMA buffers mapped: 16384 (type=Arena/EfiReservedMemoryType [single descriptor])
+DMA buffers mapped: 18432 (type=Arena/EfiReservedMemoryType [single descriptor])
+DMA buffers mapped: 20480 (type=Arena/EfiReservedMemoryType [single descriptor])
+entry: plm=0xffffff8f ss0=0x5100036 ss1=0x1 wpr2_hi=0 gfw_plm=0x8b8f gfw_boot=0x3ff gfw_cpuctl=0x10
+entry decode: plm=STOCK-LOCK(R:L0-3 W:L3) ss0=def def* def* def def def def* def* ss1=fuse:def*
+AD102 permission before-firmware: WPR_CFG[0x1fa7cc]=0x4cb8f [L0-LOCKED(R:L0-3 W:L3)] before=0x4cb8f expected=0xfffff0ff required=1 valid=1 pci=0x270510de chip=0x193000a1
+AD102 permission before-firmware: FBPA[0x9a0148]=0xffffff0f [L0-LOCKED(R:L0-3 W:none)] before=0xffffff0f expected=0xffffffff required=0 valid=1 pci=0x270510de chip=0x193000a1
+AD102 permission before-firmware: WPR[0x1fa7c4]=0x4cb8f [L0-LOCKED(R:L0-3 W:L3)] before=0x4cb8f expected=0xffffffff required=1 valid=1 pci=0x270510de chip=0x193000a1
+AD102 permission before-firmware: FEAT[0x823804]=0xffffff8f [STOCK-LOCK(R:L0-3 W:L3)] before=0xffffff8f expected=0xffffffff required=1 valid=1 pci=0x270510de chip=0x193000a1
+AD102 before-firmware: readout1=0x410080 fields=0 0 2 0 0 2 0 2 0 valid=1 full=0
+FWSEC: reading PROM at 0x300000
+FWSEC: PROM bytes=1048576 signature=0xaa55
+PROM actual SHA256: 89097b6342061cc98277542476869eea222e20a62dce386d1fdb0f587f208f36
+gpu_unlock: ROM chain: pos=0 data=0x52494350 bytes=64512 type=0 last=0
+gpu_unlock: ROM chain: pos=0xfc00 data=0x52494350 bytes=86016 type=0x3 last=0
+gpu_unlock: ROM chain: pos=0x24c00 data=0x5344504e bytes=24576 type=0xe0 last=0
+gpu_unlock: ROM chain: pos=0x2ac00 data=0x5344504e bytes=456192 type=0xe0 last=128
+gpu_unlock: ROM expansion: base=0xfc00 ext=0x24c00 adjust=0x15000
+gpu_unlock: ROM BIT: offset=0x1b0 size=12 stride=6 tokens=19 adjust=0x15000
+gpu_unlock: ROM ucode table: offset=0x99fb6 version=1 header=6 stride=6 entries=16
+gpu_unlock: ROM ucode entry [0/16]: app_id=0x01 offset=0x2ac54
+gpu_unlock: ROM ucode entry [1/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [2/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [3/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [4/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [5/16]: app_id=0x07 offset=0x55fc8
+gpu_unlock: ROM ucode entry [6/16]: app_id=0x08 offset=0x72d0c
+gpu_unlock: ROM ucode entry [7/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [8/16]: app_id=0x45 offset=0x35070
+gpu_unlock: ROM ucode entry [9/16]: app_id=0x85 offset=0x4581c
+gpu_unlock: ROM ucode entry [10/16]: app_id=0x49 offset=0x65c64
+gpu_unlock: ROM ucode entry [11/16]: app_id=0x89 offset=0x6c4b8
+gpu_unlock: ROM ucode entry [12/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [13/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [14/16]: app_id=0x00 offset=0x15000
+gpu_unlock: ROM ucode entry [15/16]: app_id=0x00 offset=0x15000
+gpu_unlock: FWSEC descriptor: offset=0x4581c ROM_bytes=1048576 header=0x32c0301 (version=3 size=812)
+gpu_unlock: FWSEC descriptor raw [812 bytes]: 01 03 2c 03 80 04 01 00 24 0b 00 00 1c 00 00 00 00 00 00 00 00 f7 00 00 00 00 00 00 00 00 00 00 80 0d 00 00 00 04 09 02 03 00 49 92 8e 01 0f 25 95 90 9f 41 bd 92 63 f1 e2 c6 75 9a 6b db ee 98 f0 4d 5b 5e de 03 e1 a5 74 ef fc fd 88 bd 5d b5 80 9d f0 a1 eb 
+gpu_unlock: FWSEC geometry: image_off=0x45b48 size=0x10500 imem=0xf700 va=0 pa=0 dmem=0xd80 pa=0 pkc=0xb24 interface=0x1c engine=0x400 ucode=9 signatures=2 versions=0x3 bytes=768
+Bus Master enable intent: command=0x3 attributes=0x300
+Bus Master enabled: command=0x7 attributes=0x700 matched=1
+gpu_unlock: FWSEC interface: offset=0x1c version=1 header=4 stride=8 entries=2 FRTS=0x3ff600000
+gpu_unlock: FWSEC mapper: version=3 size=64 cmd_offset=0xd40 cmd_size=64
+FWSEC fuse: raw=0x1 version=1
+gpu_unlock: FWSEC signature selection: versions=0x3 fuse_version=1 sig_bytes=384
+S3 Persistent FWSEC Arena: dma=0xc9e9e000 size=0x10500 (EfiReservedMemoryType)
+Falcon reset begin: base=0x110000
+poll timeout tolerated: reg=0x1100f4 last=0x47b7 mask=0x80000000 expected=0x80000000 budget_us=1000
+Falcon pre-reset timeout tolerated per HW bug 3419321
+Falcon reset done: base=0x110000 hwcfg=0x67b7 chip=0x193000a1
+Falcon DMA: base=0x110000 dest=0 offset=0 src=0xc9e9e000 size=0xf700 cmd=0x614
+Falcon DMA: base=0x110000 dest=0 offset=0 src=0xc9ead700 size=0xd80 cmd=0x600
+Falcon start: base=0x110000 cpuctl=0x10 code_va=0 sig_dmem=0xb24 engine_mask=0x400 ucode=9 mailbox=0:0
+FWSEC result: scratch=0 expected_hi16=0
+FWSEC WPR2: low=0x3ff6000 high=0x3ff6e00 expected_page=0x3ff600 end=0x3ff700000
+post-fwsec diag: pmc_en=0x40000000 pmc_dev=0xffffffff gsp_hwcfg2=0x47b7 gsp_cpuctl=0x10 gsp_riscv=0xbadf5620 gsp_bcr=0xbadf5620
+S3 Pristine WPR Metadata saved in Arena: dma=0xc9eaf000
+pre-booter diag: pmc_en=0x40000000 pmc_dev=0xffffffff gsp_hwcfg2=0x47b7 gsp_cpuctl=0x10 gsp_riscv=0xbadf5620 gsp_bcr=0xbadf5620
+Falcon reset begin: base=0x840000
+poll timeout tolerated: reg=0x8400f4 last=0x67b7 mask=0x80000000 expected=0x80000000 budget_us=1000
+Falcon pre-reset timeout tolerated per HW bug 3419321
+Falcon reset done: base=0x840000 hwcfg=0x67b7 chip=0x193000a1
+Falcon DMA: base=0x840000 dest=0 offset=0x100 src=0xc4df8000 size=0x7d00 cmd=0x614
+Falcon DMA: base=0x840000 dest=0 offset=0 src=0xc4dffe00 size=0x6000 cmd=0x600
+Falcon start: base=0x840000 cpuctl=0x10 code_va=0x100 sig_dmem=0x10 engine_mask=0x1 ucode=3 mailbox=0:0xc4e16000
+AD102 permission after-payload: WPR_CFG[0x1fa7cc]=0xfffff0ff [OPEN-W(R:L0-3 W:L0-3)] before=0x4cb8f expected=0xfffff0ff required=1 valid=1 pci=0x270510de chip=0x193000a1
+AD102 permission after-payload: FBPA[0x9a0148]=0xffffff0f [L0-LOCKED(R:L0-3 W:none)] before=0xffffff0f expected=0xffffffff required=0 valid=1 pci=0x270510de chip=0x193000a1
+AD102 permission after-payload: WPR[0x1fa7c4]=0xffffffff [OPEN(R:L0-3 W:L0-3)] before=0x4cb8f expected=0xffffffff required=1 valid=1 pci=0x270510de chip=0x193000a1
+AD102 permission after-payload: FEAT[0x823804]=0xffffffff [OPEN(R:L0-3 W:L0-3)] before=0xffffff8f expected=0xffffffff required=1 valid=1 pci=0x270510de chip=0x193000a1
+AD102 after-payload: readout1=0x410080 fields=0 0 2 0 0 2 0 2 0 valid=1 full=0
+AD102 payload result: boot=0 halt=0 marker=0x67b00001 expected=0x67b00001 marker_ok=1 required_permissions=1 cpuctl=0x10 halted=1 debug=0xda550000 ss0=0x5100036 ss1=0x1
+selector read: SS0=0x5100036 expected_unlock=0x88888888
+selector write: SS0=0x88888888
+selector result: SS0=0x88888888 expected=0x88888888 matched=1
+selector read: SS1=0x1 expected_unlock=0x8
+selector write: SS1=0x8
+selector result: SS1=0x8 expected=0x8 matched=1
+AD102 selectors-applied: readout1=0 fields=0 0 0 0 0 0 0 0 0 valid=1 full=1
+pre-FLR selectors: ss0=0x88888888 expected=0x88888888 ss1=0x8 expected=0x8
+AD102 pre-FLR: readout1=0 fields=0 0 0 0 0 0 0 0 0 valid=1 full=1
+PCIe FLR begin: BME=0 DMA retained, chip=0x193000a1
+PCIe FLR returned: result=0
+post-FLR BAR ready: chip=0x193000a1
+post-FLR GFW result: error=0 pci=0x270510de plm=0x8b8f boot=0x3ff cpuctl=0x10 budget_us=2050000
+engine reset assert: phase=post-FLR base=0x840000 before=0 write=0x1
+engine reset propagation: phase=post-FLR base=0x840000 first=0x1 tenth=0x1
+engine reset asserted: phase=post-FLR base=0x840000 error=0 last=0x1
+engine reset release: phase=post-FLR base=0x840000 before=0x1 write=0
+engine reset released: phase=post-FLR base=0x840000 engine=0 hwcfg2=0x67b7
+post-FLR SEC2 reset released, GSP halted, BME=0 pending=0 WPR2=1ffffe00:00000000 SS0=88888888 SS1=00000008
+AD102 permission post-FLR: WPR_CFG[0x1fa7cc]=0x4cb8f [L0-LOCKED(R:L0-3 W:L3)] before=0x4cb8f expected=0xfffff0ff required=1 valid=1 pci=0x270510de chip=0x193000a1
+AD102 permission post-FLR: FBPA[0x9a0148]=0xffffff0f [L0-LOCKED(R:L0-3 W:none)] before=0xffffff0f expected=0xffffffff required=0 valid=1 pci=0x270510de chip=0x193000a1
+AD102 permission post-FLR: WPR[0x1fa7c4]=0x4cb8f [L0-LOCKED(R:L0-3 W:L3)] before=0x4cb8f expected=0xffffffff required=1 valid=1 pci=0x270510de chip=0x193000a1
+AD102 permission post-FLR: FEAT[0x823804]=0xffffffff [OPEN(R:L0-3 W:L0-3)] before=0xffffff8f expected=0xffffffff required=1 valid=1 pci=0x270510de chip=0x193000a1
+AD102 post-FLR: readout1=0 fields=0 0 0 0 0 0 0 0 0 valid=1 full=1
+S3 persistence armed: unmapping 20606 radix/image DMA buffers (preserving arena in EfiReservedMemoryType)
+driver probe resources: phase=handoff empty=1
+restore streaming mask: actual=0xffffffffffff expected=0xffffffffffff
+restore coherent mask: actual=0xfffffffff expected=0xfffffffff
+restore PCI command: actual=0x3 original=0x3 mask=0x6
+Transaction result=0 safe=1 retained=0 started=1 quiesced=1 flrs=1 DMA_live=0
+Hardware register verify: chip=0x193000a1 chip_ok=1 cpu=0x10 hi=0 ss0=0x88888888 ss1=0x8 readout=0 plm=0xffffffff
+Hardware decode: PLM=OPEN(R:L0-3 W:L0-3) SS0=8/8 ovr:1x SS1=ovr:1x
+PCI status drift tolerated: offset=0x80 captured=0x92930 now=0x2930 bits=0x90000 flrs=1
+GuS3PrepareAndRegister: 6 GPU-DMA buffers consolidated in Arena (EfiReservedMemoryType):
+  booter_dma=0xc4df8000 (56832 bytes), v67_dma=0xc4e06000, boot_dma=0xc4e17000 (36864 bytes), meta_dma=0xc9eaf000
+GuS3PrepareAndRegister: Persistent FWSEC: dma=0xc9e9e000 sz=0x10500 (EfiReservedMemoryType)
+S3 Persistence: UEFI Boot Script Write locked/rejected (0x8000000000000009). SMM LockBox active.
+S3 Persistence: Engaging Universal ACPI FACS Shadow Trampoline Intercept...
+S3 Prior Wake Telemetry: none found
+S3 PCIe Bridge[0]: BDF=0x80001900 (pri=0 sec=8 sub=8) LinkReg=0x80001968
+S3 Hardware Recon Config: ParentLinkReg=0x80001968 (Cap 0x10+0x10), GPU PMCSR=0x80080064 (Cap 0x01+0x04)
+S3 Dedicated Telemetry Page: Allocated at 0xcb0ec000 (outside NVS 0xdadda000..0xdc8da000)
+S3 Resume Trampoline: Built 2281 bytes at 0x9e000 (HighTelem=0xcb0ec000, FWSEC_DMA=0xc9e9e000)
+S3 Plan C Pre-Build: RealRSDP=0xca5a7014 RealXSDT=0xca5a6728 (Chk=0x56) RealFADT=0xca597000 (Len=276 Chk=0x5e)
+S3 Plan C: EFI_ACPI_S3_SAVE_PROTOCOL found at 0xb932d488 (S3Save=0xb932d310)
+RealFADT Forensic: FirmwareCtrl=0xca9b3000 XFirmwareCtrl=0 (Len=276)
+UEFI ConfigurationTable Forensic (13 entries):
+  [00] GUID={ee4e5898-3914-4259-9d6e-dc7bd79403cf} Table=0xc3992598
+  [01] GUID={05ad34ba-6f02-4214-952e-4da0398e2bb9} Table=0xcc0c0110
+  [02] GUID={7739f24c-93d7-11d4-9a3a-0090273fc14d} Table=0xc3960018
+  [03] GUID={4c19049f-4137-4dd3-9c10-8b97a83ffdfa} Table=0xcc0bfa80
+  [04] GUID={49152e77-1ada-4764-b7a2-7afefed95e8b} Table=0xcc0c26b0
+  [05] GUID={00781ca1-5de3-405f-abb8-379c3c076984} Table=0xcb94f018
+  [06] GUID={eb9d2d30-2d88-11d3-9a16-0090273fc14d} Table=0xca5a7000
+  [07] GUID={8868e871-e4f1-11d3-bc22-0080c73c8881} Table=0xca5a7014
+  [08] GUID={1e2ed096-30e2-4254-bd89-863bbef82325} Table=0xca983000
+  [09] GUID={eb9d2d31-2d88-11d3-9a16-0090273fc14d} Table=0xcb7b6000
+  [10] GUID={f2fd1544-9794-4a2c-992e-e5bbcf20e394} Table=0xcb7b5000
+  [11] GUID={4e28ca50-d582-44ac-a11f-e3d56526db34} Table=0xca237298
+  [12] GUID={dcfa911d-26eb-469f-a220-38b7dc461220} Table=0xc047e398
+ACPI 1.0 RSDP Forensic: Ptr=0xca5a7000 RsdtAddress=0xca5a6000 RSDT.Entry[0]=0xca597000
+  RSDP10 Bytes (20b): 52 53 44 20 50 54 52 20 b0 41 4c 41 53 4b 41 00 00 60 5a ca
+AcpiS3Save->S3Save Code Hex Dump (256 bytes at 0xb932d310):
+  +000: 48 85 d2 75 0b 48 b8 02  00 00 00 00 00 00 80 c3
+  +010: 48 8b 05 b1 01 00 00 48  89 02 33 c0 c3 cc cc cc
+  +020: 33 c0 38 05 70 01 00 00  75 07 c6 05 67 01 00 00
+  +030: 01 c3 cc cc 48 8b 05 85  01 00 00 33 c9 48 3b c1
+  +040: 75 58 48 8b 15 5f 01 00  00 48 89 0d 70 01 00 00
+  +050: 48 8b c1 4c 8b 42 68 4c  3b c1 76 3e 4c 8b 4a 70
+  +060: 4c 8b 15 b1 00 00 00 4c  8b 1d a2 00 00 00 49 8b
+  +070: d1 4c 3b 1a 75 06 4c 3b  52 08 74 0e 48 ff c1 48
+  +080: 83 c2 18 49 3b c8 73 12  eb e7 48 8d 04 49 49 8b
+  +090: 44 c1 10 48 89 05 26 01  00 00 c3 cc cc cc cc cc
+  +0a0: 57 51 48 31 c0 48 89 cf  48 89 d1 48 c1 e9 03 48
+  +0b0: 83 e2 07 f3 48 ab 89 d1  f3 aa 58 5f c3 cc cc cc
+  +0c0: 56 57 48 89 d6 48 89 cf  4e 8d 4c 06 ff 48 39 fe
+  +0d0: 48 89 f8 73 05 49 39 f9  73 10 4c 89 c1 49 83 e0
+  +0e0: 07 48 c1 e9 03 f3 48 a5  eb 09 4c 89 ce 4a 8d 7c
+  +0f0: 07 ff fd 4c 89 c1 f3 a4  fc 5f 5e c3 ef 1f c7 7a
+S3 Plan C Complete Shadow Chain Armed:
+  RealRSDP=0xca5a7014 RealXSDT=0xca5a6728 RealFADT=0xca597000 RealFACS=0xca9b3000 (WakingVector=0x09e000)
+  ShadowRSDP=0xca69c000 (Chk20=0x17 ExtChk36=0x69) -> ShadowXSDT=0xca69c080 (Chk=0xf4)
+  ShadowXSDT [idx=0] -> ShadowFADT=0xca69c200 (FirmwareCtrl=0xca69c400 XFirmwareCtrl=0 Chk=0xfc)
+  ShadowFACS=0xca69c400 LowTrampoline=0x9e000 HighAcpiPage=0xca69c000
+  TelemetryPage=0xcb0ec000 (outside 0xdadda000..0xdc8da000)
+  ConfigTable In-Place Patching: DEFERRED to GuBootWindows()
+S3 Persistence: Universal ACPI FACS Trampoline armed successfully!
+Safeguard: Cleaned \GPU-UNLOCK\ATTEMPT.FLG after verified handoff (status=0)
+DXE-DRIVER: TRANSACTION OK: 1 of 1 GPU(s) unlocked, hardware readbacks passed!
+DXE-DRIVER: Succeeded for 1 of 1 GPU(s). Handing over to OS loader.
+DXE-DRIVER: Plan C deferred hooks armed (ReadyToBoot=0 ev=0xc1f01898, StartImageHook=0 orig=0xcc0a6d10)

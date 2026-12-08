@@ -1,4 +1,11 @@
-# 这条路走到哪（2026-10-28 更新）
+# 这条路走到哪（2026-12-08 更新）
+
+> **2026-12-08 状态变更**：U 盘路线之后，常驻 DXE（BrightRaider v2.2.1 `[I]`）已接管日常
+> 启动。12-06 那两次"开机没解锁"的根因是 BIOS Fast Boot——它跳过 BDS、不派发 `DriverOrder`；
+> 关闭后 12-07 起每次冷启与 S3 唤醒自动解锁（`RUN0002`–`RUN0005` 连续四份
+> `unlock_ok=true`）。详见 [FASTBOOT-ROOTCAUSE.md](FASTBOOT-ROOTCAUSE.md)、
+> [AUTO-UNLOCK.md](AUTO-UNLOCK.md)、[VERIFICATION.md](VERIFICATION.md)。
+> 以下 2026-10-28 的记录保持原样，作为 U 盘路线的历史存档。
 
 **U 盘手动引导这条路已经走通。** `RUN0005` 是修好的版本第一次跑成功：写寄存器 → FLR →
 干净交棒给 `bootmgfw.efi`，Windows 起来后 `f16/f32 ÷ f16/f16 = 1.006`，对照组不动。

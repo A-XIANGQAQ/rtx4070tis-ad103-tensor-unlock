@@ -6,8 +6,14 @@
 MSI AD104 Windows UEFI 端口移植到一张 **ASUS B550-I + AD103 4070 Ti SUPER**，在 NVIDIA 驱动
 绑定之前改掉 SM 的权限位，拿到 FP32-累加 tensor 路径的 2× 算力。
 
-**已验证成功。** 最后一次是 `RUN0013`（2026-10-28 07:43）：320 W VBIOS override 生效的同时
-解锁完成，`f16/f32 ÷ f16/f16 = 1.002`。断电即失效，每次开机走一遍 U 盘。
+**两条路都已走通。** U 盘手动引导最后一次是 `RUN0013`（2026-10-28 07:43）：320 W VBIOS
+override 生效的同时解锁完成，`f16/f32 ÷ f16/f16 = 1.002`。2026-12 起改用
+[BrightRaider v2.2.1](docs/AUTO-UNLOCK.md) 的 `[I]` 常驻 DXE：`RUN0002`–`RUN0005`
+（12-07 起）**每次冷启动与 S3 唤醒都自动解锁**，320 W 与 SM 同时在线。
+
+常驻路线能稳定工作的前提是 **BIOS 里 Fast Boot 关闭**。12/06 那两次"开机没解锁"的根因就是
+AMI FastBoot 跳过了 BDS、不派发 `DriverOrder`，证据链与修复见
+[docs/FASTBOOT-ROOTCAUSE.md](docs/FASTBOOT-ROOTCAUSE.md)。
 
 ## 结果
 
@@ -51,7 +57,8 @@ FP16 tensor 峰值，DLSS 超分走的就是那条；帧生成根本不碰 tenso
 
 ## 方法
 
-三步，全部在开机的 UEFI 阶段完成，早于 NVIDIA 驱动绑定：
+三步，全部在开机的 UEFI 阶段完成，早于 NVIDIA 驱动绑定（常驻路线由 DXE 驱动在 BDS 阶段自动
+执行同样三步，见 [docs/AUTO-UNLOCK.md](docs/AUTO-UNLOCK.md)）：
 
 1. 读显卡 VBIOS，解析 FWSEC 描述符，释放 WPR2
 2. 从 GSP Falcon 里以 heavy-secure 模式拉起 FWSEC，再走 SEC2 Booter
@@ -68,6 +75,17 @@ marker `0x67b00001` 并停 SEC2；第 3 步是 EFI 侧在它之后补的 selecto
 [docs/EVIDENCE.md](docs/EVIDENCE.md)。
 
 ## 开工顺序
+
+**第 0 步：先确认本机状态。** 任意时刻运行
+`tools\brightraider\pkg\bin\gpu-unlock.exe verify --no-bench`，`Latest Boot Log` 的
+`current_boot=true` 与 `unlock_ok=true` 同时成立，才说明这一次开机已解锁；判读细节见
+[docs/VERIFICATION.md](docs/VERIFICATION.md)。
+
+**路线 A：常驻自动解锁（推荐，2026-12 起默认）。** BrightRaider v2.2.1 的 `[I]` 方案把
+DXE 驱动装进 ESP 的 `\EFI\Drivers\` 并注册成 `Driver0000`，每次 BDS 自动执行。安装、验证、
+回滚见 [docs/AUTO-UNLOCK.md](docs/AUTO-UNLOCK.md)。前置条件：BIOS `Fast Boot=Disabled`。
+
+**路线 B：U 盘手动引导（备选/救援）。**
 
 1. **确认硬件对得上。** 见下面「硬件」一节。不同型号要重跑移植工具，见
    [docs/REPRODUCE.md](docs/REPRODUCE.md)。
@@ -86,17 +104,17 @@ marker `0x67b00001` 并停 SEC2；第 3 步是 EFI 侧在它之后补的 selecto
 
 ## 易失性
 
-`SS0` / `SS1` 是 volatile 寄存器。**完全断电后 `SS1` 回到 `0x1`、`SS0` 回到某个新的随机值**，
-需要重新走一遍开机流程。普通重启（不断电）不清。
+`SS0` / `SS1` 是 volatile 寄存器。**完全断电后 `SS1` 回到 `0x1`、`SS0` 回到某个新的随机值**。
+常驻路线下这不是问题：DXE 在每次冷启动的 BDS 阶段重写一遍；S3 睡眠靠 ShadowFACS 保活
+（`verify` 里 `S3 ARMED` 即该项生效），唤醒后不解锁也不丢。只有"冷启动 + Fast Boot 跳过 BDS"
+这一种组合会漏，所以 Fast Boot 必须关。
 
-本仓库只采用 **U 盘手动引导**：插 U 盘 → F8 → 选 U 盘 → 按 `U` → 约 40 秒 → 进 Windows。
-
-接管 ESP 的 `bootmgfw.efi` 或改 BCD 都能省掉按键，代价是把实验代码放进启动关键路径。这条在
-这台机器上装上去就进不了系统，`install-esp.ps1` 保留但不用，详见
-[docs/INCIDENT-esp-takeover.md](docs/INCIDENT-esp-takeover.md)。
+U 盘路仍然保留，用于常驻驱动被禁用/清理后的救援：插 U 盘 → F8 → 选 U 盘 → 按 `U` → 约
+40 秒 → 进 Windows，然后拔盘。
 
 「断电后回到 stock」别拿 `SS0` 的等号去验；它每次冷启动都不同。看 `SS1==0x1` 加 `readout1`
-的 `full=0` 就够了。实测见 [docs/EVIDENCE.md](docs/EVIDENCE.md)。
+的 `full=0` 就够了。实测见 [docs/EVIDENCE.md](docs/EVIDENCE.md) 与
+[docs/VERIFICATION.md](docs/VERIFICATION.md)。
 
 ## 硬件
 
@@ -104,8 +122,8 @@ marker `0x67b00001` 并停 SEC2；第 3 步是 EFI 侧在它之后补的 selecto
 |---|---|
 | GPU | NVIDIA RTX 4070 Ti SUPER，AD103，`10de:2705`，16376 MiB，66 SM |
 | VBIOS | `95.03.45.40.c5` |
-| 驱动 | 621.01 |
-| 主板 | ASUS ROG STRIX B550-I GAMING，BIOS 4304 |
+| 驱动 | 621.47（U 盘期 621.01，两侧都验证过） |
+| 主板 | ASUS ROG STRIX B550-I GAMING，BIOS 4304（`Fast Boot=Disabled`） |
 | CPU | AMD Ryzen 7 5700X3D（无核显） |
 | OS | Windows 11 专业工作站版 `10.0.26300` Build 26300，Secure Boot 关闭 |
 | PCI | `0000:08:00.0`，BAR0 `0xFB000000` (16 MiB)，BAR1 16 GiB（Re-BAR 开） |
@@ -114,12 +132,13 @@ marker `0x67b00001` 并停 SEC2；第 3 步是 EFI 侧在它之后补的 selecto
 ## 仓库结构
 
 ```
-windows/ad103-2705/   本卡的移植（在 fork 分支上，不在这里）
-bench/                四个探针 + build.cmd，见 bench/README.md
-tools/                六个脚本，见 tools/README.md
-results/              原始 benchmark 输出 + SHA256SUMS，见 results/README.md
-runlogs/              13 份 U 盘原始启动日志 + SHA256SUMS，见 docs/HANDOFF.md
-docs/                 十篇文档，见 docs/README.md
+windows/ad103-2705/       本卡的移植（在 fork 分支上，不在这里）
+bench/                    四个探针 + build.cmd，见 bench/README.md
+tools/                    六个脚本 + BrightRaider v2.2.1 包，见 tools/README.md
+results/                  原始 benchmark 输出 + SHA256SUMS，见 results/README.md
+runlogs/                  13 份 U 盘原始启动日志 + SHA256SUMS，见 docs/HANDOFF.md
+runlogs/dxe-fastboot-fix/ 5 份常驻 DXE 日志（RUN0001–0005）+ SHA256SUMS
+docs/                     十四篇文档，见 docs/README.md
 ```
 
 `bench/*.cu`、`bench/build*.cmd`、`tools/` 下除一个文件外都是自己写的 MIT，首行带 SPDX。
@@ -132,8 +151,14 @@ bug，每个 GEMM 输出全零矩阵）。两条都记在 [docs/PITFALLS.md](doc
 
 ## 状态
 
-三次真正解锁过这块卡：`RUN0005`（无 override，285 W）、`RUN0006`（v1 override）、
-`RUN0013`（320 W override 生效）。
+**常驻 DXE（2026-12 起，当前方案）**：`RUN0002`–`RUN0005` 连续四次冷启动全部
+`unlock_ok=true, plm=0xffffffff`（12-07 00:00 / 12-07 10:20 / 12-08 09:53，另 12-06 00:53
+的 `RUN0001` 是安装后暖重启）。`verify` 报 `S3 ARMED`、`DriverOrder=[Driver0000]`。12-08
+实测 bench `f16/f32 ÷ fp32 ≈ 4.8×`（后台有 ~12% 外部占用，绝对值被压低，比值仍远高于
+stock 的 3.0×）。
+
+**U 盘手动引导（历史方案，仍可用）**：三次真正解锁过这块卡：`RUN0005`（无 override，
+285 W）、`RUN0006`（v1 override）、`RUN0013`（320 W override 生效）。
 
 两条路都能走，但只有一条能同时拿到 320 W：
 
@@ -147,8 +172,10 @@ bug，每个 GEMM 输出全零矩阵）。两条都记在 [docs/PITFALLS.md](doc
 `07052565` 同时接受 stock `SS1==1` 与 blank 两种入口态，但这一版在**没挂 override** 的机器上
 还没上过机。
 
-**没做的**：ESP 接管那条仍未验证通过，唯一存活线索是 `boot_io.c` 的 `Inspect()` 会拒绝第二个
-`MEDIA_HARDDRIVE_DP` 节点（已改，但从未在 ESP 路径上重测）。
+**没做的**：ESP 里直接替换 `bootmgfw.efi` 的接管那条（`install-esp.ps1`）仍然不用——现在走
+`DriverOrder` 已经达到"免按键"目的，且不动启动关键路径；事故经过保留在
+[docs/INCIDENT-esp-takeover.md](docs/INCIDENT-esp-takeover.md)。Zihao-Wu06 式
+`BootOrder` 链loader 也没采用，因为它不支持 S3。
 
 五个测试套件都在这个端口上跑得起来，全部返回 0。这些测试以前一条都跑不了，因为夹具里写的是
 上游那张 AD104 卡的常量（device id `0x2782`、bus 1、3086728 字节的 bootmgr）：
@@ -162,9 +189,9 @@ bug，每个 GEMM 输出全零矩阵）。两条都记在 [docs/PITFALLS.md](doc
 | `test_msi_release` | 763156 checks / 47 cases（跑的是 `synthetic` 替身） |
 
 判读日志用 [`tools\classify-run.ps1`](tools/classify-run.ps1)，它把一份 `RUN*.TXT` 分成十七种
-结局，`-All` 把历史每一轮压成一行。13 份原始日志就在 [runlogs/](runlogs/)（`SHA256SUMS` 可
-复核），不用去翻 U 盘：`tools\classify-run.ps1 -LogRoot .\runlogs -All`。每次构建的哈希与
-上机记录在 [docs/WHERE-IT-STOPPED.md](docs/WHERE-IT-STOPPED.md)。
+结局，`-All` 把历史每一轮压成一行。13 份 U 盘日志在 [runlogs/](runlogs/)，5 份常驻 DXE 日志在
+[runlogs/dxe-fastboot-fix/](runlogs/dxe-fastboot-fix/)，`SHA256SUMS` 均可复核。
+每次构建的哈希与上机记录在 [docs/WHERE-IT-STOPPED.md](docs/WHERE-IT-STOPPED.md)。
 
 移植期撞到 19 个坑，每条都是「症状 → 原因 → 改法」：[docs/PITFALLS.md](docs/PITFALLS.md)。
 其中 cuBLAS alpha 宽度、`Sealed` 不复位、为绕过 `GpuChild()` 而放宽的图检查、`profile.c`
@@ -178,6 +205,9 @@ MIT，见 [LICENSE](LICENSE)。例外：`tools/gen_profile.py` 是 `GPL-2.0-only
 
 - [`JustAResearcher/gpu-unlock-ada`](https://github.com/JustAResearcher/gpu-unlock-ada)：
   本移植的上游，MSI AD104 Windows UEFI 端口的原作者
+- [`BrightRaider/universal-gpu-unlock`](https://github.com/BrightRaider/universal-gpu-unlock)：
+  v2.2.1 的 `[I]` 常驻 DXE 方案（`DriverOrder` 注册、S3 ShadowFACS、免 U 盘安装器），
+  本仓库的自动解锁路线直接使用它，见 [docs/AUTO-UNLOCK.md](docs/AUTO-UNLOCK.md)
 - [`impacifist/Windows-GPU-UNLOCK`](https://github.com/impacifist/Windows-GPU-UNLOCK)：
   上游的 snapshot/delta 策略来源。它在本移植做不到的两点上更成熟：多个显示子节点的显式枚举
   （v0.3.1 处理到 4 个），以及没有第二显示 GPU 时的 `GU_CONSOLE_AGGREGATE` 拓扑。差距记在

@@ -1,6 +1,6 @@
 # 文档索引
 
-十一篇，各管一件事。按要回答的问题选。
+十四篇，各管一件事。按要回答的问题选。
 
 | 文档 | 回答什么 | 什么时候翻 |
 |---|---|---|
@@ -15,11 +15,15 @@
 | [APPLICATIONS.md](APPLICATIONS.md) | 第三方现场报告汇总：哪些负载变快、哪些没变、数据怎么分级 | 判断这张卡上什么会变快 |
 | [ECOSYSTEM-2026-10.md](ECOSYSTEM-2026-10.md) | 外部生态盘点（2026-10-28）：上游 84 个提交、同卡四个移植、四写 payload 的逐字节清单（就是我们在跑的那份） | 想看去别人怎么做的、要不要 rebase 上游 |
 | [UPSTREAM-2705-CROSSCHECK.md](UPSTREAM-2705-CROSSCHECK.md) | 上游 2705 报告（Linux / 240 W）与本仓库（Windows / 320 W）逐项对表：为什么绝对值不同、比值相同 | 引用外部数字前、被问「你们的数和上游对不上」时 |
+| [FASTBOOT-ROOTCAUSE.md](FASTBOOT-ROOTCAUSE.md) | 为什么有的开机没解锁：BIOS Fast Boot 跳过 BDS、不派发 `DriverOrder` 的完整证据链与两种修法 | 开机没解锁、换主板、BIOS 更新后 |
+| [AUTO-UNLOCK.md](AUTO-UNLOCK.md) | 常驻 DXE 怎么装：包、ESP 文件清单、NVRAM 注册、执行序列、回滚 | 部署或卸载自动解锁时 |
+| [VERIFICATION.md](VERIFICATION.md) | 一次开机到底解锁没有：命令、期望值、bench 比值判据、失败分诊 | 每次复核、排查异常时 |
 
 仓库根的 [README.md](../README.md) 是入口与结果表，[results/README.md](../results/README.md)
 是每份原始采集的条件与统计口径，[bench/README.md](../bench/README.md) 与
 [tools/README.md](../tools/README.md) 分别讲探针和脚本。[runlogs/](../runlogs/) 是 13 份
-U 盘原始日志的副本，`SHA256SUMS` 可复核。
+U 盘原始日志的副本，`runlogs/dxe-fastboot-fix/` 是 5 份常驻 DXE 日志（RUN0001–0005），
+两处都有 `SHA256SUMS` 可复核。
 
 ## 四处容易搞混的
 
